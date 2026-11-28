@@ -166,10 +166,18 @@ pub fn detect() -> WslDetection {
                 .output()
                 .ok()?;
             if !output.status.success() {
-                return None;
-            }
-            Some(String::from_utf16_lossy(&output.stdout))
-        })
+            return None;
+        }
+
+        // wsl.exe emits UTF-16LE; String::from_utf16_lossy needs &[u16],
+        // so decode the raw stdout bytes into u16 code units first.
+        let status_utf16: Vec<u16> = output
+            .stdout
+            .chunks_exact(2)
+            .map(|pair| u16::from_le_bytes([pair[0], pair[1]]))
+            .collect();
+
+        Some(String::from_utf16_lossy(&status_utf16))
     }
     #[cfg(not(windows))]
     {
