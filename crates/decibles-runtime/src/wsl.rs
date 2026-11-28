@@ -178,7 +178,7 @@ pub fn detect() -> WslDetection {
             .collect();
 
         Some(String::from_utf16_lossy(&status_utf16))
-    }
+    })
     #[cfg(not(windows))]
     {
         WslDetection::Unavailable {
